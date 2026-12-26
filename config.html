@@ -1,0 +1,134 @@
+<!doctype html><html><head><title>Library PIN</title></head><body>
+<div id="pinPage" data-role="page" class="page type-interior pluginConfigurationPage"><div data-role="content"><div class="content-primary">
+<style>
+.lp-panel{max-width:680px;margin:12px 0;padding:18px;border:1px solid #777;border-radius:12px}
+.lp-state{font-size:1.35em;font-weight:700;margin:0 0 8px}
+.lp-muted{opacity:.82;font-size:.95em}
+.lp-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.lp-panel input[type=password]{padding:10px;border:1px solid #888;border-radius:6px;max-width:180px}
+.lp-panel button{padding:10px 16px;border:1px solid #888;border-radius:6px;cursor:pointer}
+.lp-panel button:disabled{opacity:.55;cursor:default}
+.lp-libs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:12px 0}
+.lp-libs label{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid #777;border-radius:6px}
+#lpDetails summary{cursor:pointer;font-weight:600}
+</style>
+<h2>Library PIN</h2>
+<section class="lp-panel" id="lpCard">
+<p class="lp-state" id="lockState" role="status" aria-live="polite"><span data-i18n="A consultar estado…">A consultar estado…</span></p>
+<p id="stateHelp"></p>
+<p class="lp-muted" id="savedLibraries"></p>
+<form id="lockForm" hidden>
+<label id="pinLabel" for="togglePin">PIN</label>
+<div class="lp-row"><input id="togglePin" type="password" inputmode="numeric" autocomplete="off" required/>
+<button id="action" type="submit" disabled><span data-i18n="Alterar estado">Alterar estado</span></button></div>
+</form>
+<p class="lp-muted" id="stateTime"></p>
+</section>
+<p id="status" role="status" aria-live="polite"></p>
+<details class="lp-panel" id="lpDetails">
+<summary><span data-i18n="Configurar PIN e bibliotecas">Configurar PIN e bibliotecas</span></summary>
+<p><span data-i18n="Escolhe as bibliotecas que queres bloquear. Define um PIN na primeira configuração.">Escolhe as bibliotecas que queres bloquear. Define um PIN na primeira configuração.</span></p>
+<form id="configForm">
+<label for="newPin"><span data-i18n="Novo PIN (4 a 12 dígitos)">Novo PIN (4 a 12 dígitos)</span></label>
+<div class="lp-row"><input id="newPin" type="password" inputmode="numeric" autocomplete="new-password"/></div>
+<p class="lp-muted"><span data-i18n="Se já tens um PIN, deixa este campo vazio para o manter.">Se já tens um PIN, deixa este campo vazio para o manter.</span></p>
+<p><strong><span data-i18n="Bibliotecas">Bibliotecas</span></strong></p><div id="libraries" class="lp-libs"><span data-i18n="A carregar…">A carregar…</span></div>
+<button id="save" type="submit" disabled><span data-i18n="Guardar configuração">Guardar configuração</span></button>
+</form>
+</details>
+<p class="lp-muted"><span data-i18n="A alteração aplica-se às contas do servidor, incluindo administradores. O painel continua acessível. Não é necessário reiniciar o servidor para alternar.">A alteração aplica-se às contas do servidor, incluindo administradores. O painel continua acessível. Não é necessário reiniciar o servidor para alternar.</span></p>
+<script>
+(function(){
+const el=id=>document.getElementById(id);
+const en={"A consultar estado…": "Checking status…", "PIN para alterar o estado": "PIN to change status", "Alterar estado": "Change status", "Configurar PIN e bibliotecas": "Configure PIN and libraries", "Escolhe as bibliotecas que queres bloquear. Define um PIN na primeira configuração.": "Select the libraries to lock. Set a PIN during initial configuration.", "Novo PIN (4 a 12 dígitos)": "New PIN (4 to 12 digits)", "Se já tens um PIN, deixa este campo vazio para o manter.": "Leave this field empty to keep your existing PIN.", "Bibliotecas": "Libraries", "A carregar…": "Loading…", "Guardar configuração": "Save configuration", "A alteração aplica-se às contas do servidor, incluindo administradores. O painel continua acessível. Não é necessário reiniciar o servidor para alternar.": "Changes apply to all server accounts, including administrators. The dashboard remains accessible. Switching does not require a server restart.", "BLOQUEIO ATIVO": "LOCK ACTIVE", "BLOQUEIO EM VERIFICAÇÃO": "VERIFYING LOCK", "BLOQUEIO INATIVO": "LOCK INACTIVE", "As bibliotecas selecionadas estão sujeitas ao bloqueio.": "The selected libraries are locked.", "As bibliotecas selecionadas estão disponíveis conforme as permissões habituais.": "The selected libraries are available according to normal permissions.", "O servidor ainda não confirmou a aplicação a todas as contas. Verifica os registos do plugin.": "The server has not yet confirmed the change for all accounts. Check the plugin logs.", "Bibliotecas configuradas · ": "Configured libraries · ", "Sem bibliotecas configuradas.": "No libraries configured.", "Configuração inicial por concluir.": "Initial setup incomplete.", "PIN para desbloquear": "PIN to unlock", "PIN para bloquear": "PIN to lock", "Desativar bloqueio": "Disable lock", "Ativar bloqueio": "Enable lock", "Estado consultado às ": "Status checked at ", "ESTADO DESCONHECIDO": "STATUS UNKNOWN", "Não foi possível consultar o servidor.": "Could not contact the server.", "Nenhuma biblioteca encontrada.": "No libraries found.", "Falha ao carregar. ": "Could not load. ", "A alterar permissões…": "Changing permissions…", "Bloqueio ativado.": "Lock enabled.", "Bloqueio desativado.": "Lock disabled.", "Não foi possível alterar. Verifica o PIN. ": "Could not change status. Check the PIN. ", "Seleciona bibliotecas e define um PIN.": "Select libraries and set a PIN.", "O PIN deve ter 4 a 12 dígitos.": "The PIN must contain 4 to 12 digits.", "Configuração guardada.": "Configuration saved.", "Não foi possível guardar. ": "Could not save. ", "Sessão sem token": "Session has no token"};
+let language='pt';
+try { language=localStorage.getItem('libraryPinLanguage') || ((navigator.language||'').toLowerCase().startsWith('pt')?'pt':'en'); } catch {}
+const tr=key=>language==='en'?(en[key]??key):key;
+const translateStatic=()=>document.querySelectorAll('#pinPage [data-i18n]').forEach(x=>x.textContent=tr(x.dataset.i18n));
+const selector=document.createElement('select');
+selector.setAttribute('aria-label','Language / Idioma');
+for(const [v,label] of [['pt','Português'],['en','English']]){const o=document.createElement('option');o.value=v;o.textContent=label;selector.append(o);}
+selector.value=language==='en'?'en':'pt';
+document.querySelector('#pinPage h2').after(selector);
+selector.onchange=()=>{language=selector.value;try{localStorage.setItem('libraryPinLanguage',language);}catch{} translateStatic();load(false);};
+translateStatic();
+
+const call=async(path,data)=>{
+const token=ApiClient.accessToken();
+if(!token)throw new Error(tr("Sessão sem token"));
+const response=await fetch(ApiClient.getUrl('LibraryPin/'+path),{
+method:data?'POST':'GET',headers:{'Authorization':'MediaBrowser Token="'+token+'"','Content-Type':'application/json','Accept':'application/json'},
+body:data?JSON.stringify(data):undefined,cache:'no-store'
+});
+if(!response.ok)throw new Error('HTTP '+response.status);
+return await response.json();
+};
+let busy=false,state=null,configured=false,libs=[];
+const norm=x=>String(x).replaceAll('-','').toLowerCase();
+function display(c){
+const locked=c.locked??c.Locked;
+if(typeof locked!=='boolean')throw new Error('Estado desconhecido');
+state=locked;configured=c.configured??c.Configured??false;
+const applied=c.applied??c.Applied;
+const badge=el('lockState');
+badge.textContent=locked?(applied?tr("BLOQUEIO ATIVO"):tr("BLOQUEIO EM VERIFICAÇÃO")):tr("BLOQUEIO INATIVO");
+el('lpCard').style.borderColor=locked?(applied?'#f28b73':'#e4b85c'):'#64c98d';
+badge.style.color=locked?(applied?'#f28b73':'#e4b85c'):'#64c98d';
+el('stateHelp').textContent=locked?tr("As bibliotecas selecionadas estão sujeitas ao bloqueio."):tr("As bibliotecas selecionadas estão disponíveis conforme as permissões habituais.");
+if(locked&&!applied)el('stateHelp').textContent=tr("O servidor ainda não confirmou a aplicação a todas as contas. Verifica os registos do plugin.");
+const ids=(c.libraryIds||c.LibraryIds||[]).map(norm);
+const names=libs.filter(l=>ids.includes(norm(l.id))).map(l=>l.name);
+el('savedLibraries').textContent=names.length?tr("Bibliotecas configuradas · ")+names.join(', '):configured?tr("Sem bibliotecas configuradas."):tr("Configuração inicial por concluir.");
+el('lockForm').hidden=!configured;
+el('pinLabel').textContent=locked?tr("PIN para desbloquear"):tr("PIN para bloquear");
+el('action').textContent=locked?tr("Desativar bloqueio"):tr("Ativar bloqueio");
+el('action').disabled=busy||!configured;
+el('save').disabled=busy||locked;
+el('newPin').disabled=locked;
+el('libraries').querySelectorAll('input').forEach(x=>x.disabled=locked);
+el('stateTime').textContent=tr("Estado consultado às ")+new Date().toLocaleTimeString();
+}
+async function status(){
+if(busy)return;
+try{const c=await call('settings');if(!busy)display(c);}
+catch(err){state=null;el('lockState').textContent=tr("ESTADO DESCONHECIDO");el('stateHelp').textContent=tr("Não foi possível consultar o servidor.");el('action').disabled=true;el('save').disabled=true;}
+}
+async function load(initial){
+try{
+const [c,list]=await Promise.all([call('settings'),call('libraries')]);
+libs=list;display(c);
+const selected=new Set((c.libraryIds||c.LibraryIds||[]).map(norm));
+const box=el('libraries');box.replaceChildren();
+for(const lib of libs){
+const label=document.createElement('label');
+const input=document.createElement('input');input.type='checkbox';input.value=lib.id;input.checked=selected.has(norm(lib.id));input.disabled=state;
+label.append(input,document.createTextNode(lib.name));box.append(label);
+}
+if(!libs.length)box.textContent=tr("Nenhuma biblioteca encontrada.");
+if(initial)el('lpDetails').open=!configured;
+}catch(err){el('status').textContent=tr("Falha ao carregar. ")+err.message;}
+}
+el('lockForm').onsubmit=async e=>{
+e.preventDefault();if(busy||state===null)return;
+const locked=!state;busy=true;el('action').disabled=true;el('save').disabled=true;
+el('lockState').textContent=tr("A alterar permissões…");
+try{await call('toggle',{pin:el('togglePin').value,locked});el('status').textContent=locked?tr("Bloqueio ativado."):tr("Bloqueio desativado.");}
+catch(err){el('status').textContent=tr("Não foi possível alterar. Verifica o PIN. ")+err.message;}
+finally{el('togglePin').value='';busy=false;await load(false);}
+};
+el('configForm').onsubmit=async e=>{
+e.preventDefault();if(busy||state!==false)return;
+const ids=Array.from(el('libraries').querySelectorAll('input:checked')).map(x=>x.value);
+const pin=el('newPin').value;
+if(!ids.length||(!configured&&!pin)){el('status').textContent=tr("Seleciona bibliotecas e define um PIN.");return;}
+if(pin&&!/^\d{4,12}$/.test(pin)){el('status').textContent=tr("O PIN deve ter 4 a 12 dígitos.");return;}
+busy=true;el('save').disabled=true;
+try{await call('configure',{pin:pin||null,libraryIds:ids});el('newPin').value='';el('status').textContent=tr("Configuração guardada.");el('lpDetails').open=false;}
+catch(err){el('status').textContent=tr("Não foi possível guardar. ")+err.message;}
+finally{busy=false;await load(false);}
+};
+el('pinPage').addEventListener('pageshow',()=>{load(true);});
+})();
+</script></div></div></div></body></html>
+
+
