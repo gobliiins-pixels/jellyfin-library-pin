@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4.0
+
+- PT: O seletor de idioma e os botões usam o tamanho e a família de letra do texto principal.
+- EN: Match the language selector and button typography to the main text.
+
 ## 1.0.3.0
 
 - PT: Seletor de idioma com altura mínima de 44 px e controlos do painel com altura mínima de 44 px.
