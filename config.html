@@ -10,7 +10,10 @@
 .lp-panel button:disabled{opacity:.55;cursor:default}
 .lp-libs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:12px 0}
 .lp-libs label{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid #777;border-radius:6px}
-#lpDetails summary{cursor:pointer;font-weight:600}
+#lpDetails summary{cursor:pointer;font-weight:600;min-height:44px;line-height:44px}
+#pinPage select.lp-language{box-sizing:border-box;min-height:44px;min-width:132px;padding:8px 12px;border:1px solid #888;border-radius:6px;cursor:pointer}
+#pinPage .lp-panel button,#pinPage .lp-panel input[type=password]{box-sizing:border-box;min-height:44px}
+#pinPage select.lp-language:focus-visible,#pinPage .lp-panel button:focus-visible{outline:2px solid #00a4dc;outline-offset:2px}
 </style>
 <h2>Library PIN</h2>
 <section class="lp-panel" id="lpCard">
@@ -46,6 +49,7 @@ try { language=localStorage.getItem('libraryPinLanguage') || ((navigator.languag
 const tr=key=>language==='en'?(en[key]??key):key;
 const translateStatic=()=>Array.prototype.forEach.call(document.querySelectorAll('#pinPage [data-i18n]'),x=>x.textContent=tr(x.dataset.i18n));
 const selector=document.createElement('select');
+selector.className='lp-language';
 selector.setAttribute('aria-label','Language / Idioma');
 for(const [v,label] of [['pt','Português'],['en','English']]){const o=document.createElement('option');o.value=v;o.textContent=label;selector.appendChild(o);}
 selector.value=language==='en'?'en':'pt';
