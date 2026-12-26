@@ -3,9 +3,9 @@
   "name": "Library PIN",
   "description": "Server-side library access control with a PIN.",
   "overview": "Lock and unlock selected libraries using a PIN in the dashboard.",
-  "version": "1.0.1.0",
+  "version": "1.0.2.0",
   "targetAbi": "12.1.0.0",
   "category": "General",
-  "owner": "Library PIN",
+  "owner": "Gobliiins Pixels",
   "imagePath": "logo.png"
 }
