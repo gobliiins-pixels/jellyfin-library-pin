@@ -28,5 +28,4 @@ manifest = [{
         "checksum": checksum, "timestamp": datetime.now(timezone.utc).isoformat()
     }]
 }]
-(out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "
-")
+(out / "manifest.json").write_text(json.dumps(manifest, indent=2))
