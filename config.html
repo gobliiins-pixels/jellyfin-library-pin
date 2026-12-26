@@ -44,12 +44,13 @@ const en={"A consultar estado…": "Checking status…", "PIN para alterar o est
 let language='pt';
 try { language=localStorage.getItem('libraryPinLanguage') || ((navigator.language||'').toLowerCase().startsWith('pt')?'pt':'en'); } catch {}
 const tr=key=>language==='en'?(en[key]??key):key;
-const translateStatic=()=>document.querySelectorAll('#pinPage [data-i18n]').forEach(x=>x.textContent=tr(x.dataset.i18n));
+const translateStatic=()=>Array.prototype.forEach.call(document.querySelectorAll('#pinPage [data-i18n]'),x=>x.textContent=tr(x.dataset.i18n));
 const selector=document.createElement('select');
 selector.setAttribute('aria-label','Language / Idioma');
-for(const [v,label] of [['pt','Português'],['en','English']]){const o=document.createElement('option');o.value=v;o.textContent=label;selector.append(o);}
+for(const [v,label] of [['pt','Português'],['en','English']]){const o=document.createElement('option');o.value=v;o.textContent=label;selector.appendChild(o);}
 selector.value=language==='en'?'en':'pt';
-document.querySelector('#pinPage h2').after(selector);
+const title=document.querySelector('#pinPage h2');
+title.parentNode.insertBefore(selector,title.nextSibling);
 selector.onchange=()=>{language=selector.value;try{localStorage.setItem('libraryPinLanguage',language);}catch{} translateStatic();load(false);};
 translateStatic();
 
@@ -64,7 +65,7 @@ if(!response.ok)throw new Error('HTTP '+response.status);
 return await response.json();
 };
 let busy=false,state=null,configured=false,libs=[];
-const norm=x=>String(x).replaceAll('-','').toLowerCase();
+const norm=x=>String(x).replace(/-/g,'').toLowerCase();
 function display(c){
 const locked=c.locked??c.Locked;
 if(typeof locked!=='boolean')throw new Error('Estado desconhecido');
@@ -85,7 +86,7 @@ el('action').textContent=locked?tr("Desativar bloqueio"):tr("Ativar bloqueio");
 el('action').disabled=busy||!configured;
 el('save').disabled=busy||locked;
 el('newPin').disabled=locked;
-el('libraries').querySelectorAll('input').forEach(x=>x.disabled=locked);
+Array.prototype.forEach.call(el('libraries').querySelectorAll('input'),x=>x.disabled=locked);
 el('stateTime').textContent=tr("Estado consultado às ")+new Date().toLocaleTimeString();
 }
 async function status(){
@@ -98,11 +99,12 @@ try{
 const [c,list]=await Promise.all([call('settings'),call('libraries')]);
 libs=list;display(c);
 const selected=new Set((c.libraryIds||c.LibraryIds||[]).map(norm));
-const box=el('libraries');box.replaceChildren();
+const box=el('libraries');
+while(box.firstChild)box.removeChild(box.firstChild);
 for(const lib of libs){
 const label=document.createElement('label');
 const input=document.createElement('input');input.type='checkbox';input.value=lib.id;input.checked=selected.has(norm(lib.id));input.disabled=state;
-label.append(input,document.createTextNode(lib.name));box.append(label);
+label.appendChild(input);label.appendChild(document.createTextNode(lib.name));box.appendChild(label);
 }
 if(!libs.length)box.textContent=tr("Nenhuma biblioteca encontrada.");
 if(initial)el('lpDetails').open=!configured;
