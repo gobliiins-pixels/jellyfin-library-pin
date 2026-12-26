@@ -2,23 +2,31 @@ name: Release plugin
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag (builds current main)
+        required: true
+        type: string
 permissions:
   contents: write
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
       - name: Check release tag
-        run: python3 -c "import json,os; assert os.environ['GITHUB_REF_NAME'] == 'v' + json.load(open('meta.json'))['version']"
+        run: python3 -c "import json,os; assert os.environ['RELEASE_TAG'] == 'v' + json.load(open('meta.json'))['version']"
       - name: Build
         run: dotnet build -c Release
       - name: Package
         run: python3 scripts/package.py
-      - name: Publish release
+      - name: Publish assets
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" dist/LibraryPIN.zip dist/manifest.json --clobber
+        run: gh release upload "$RELEASE_TAG" dist/LibraryPIN.zip dist/manifest.json --clobber
