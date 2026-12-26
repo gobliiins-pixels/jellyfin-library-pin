@@ -1,8 +1,7 @@
 name: Release plugin
 on:
-  push:
-    tags:
-      - 'v*'
+  release:
+    types: [published]
 permissions:
   contents: write
 jobs:
@@ -22,4 +21,4 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/LibraryPIN.zip dist/manifest.json --title "Library PIN $GITHUB_REF_NAME" --generate-notes
+        run: gh release upload "$GITHUB_REF_NAME" dist/LibraryPIN.zip dist/manifest.json --clobber
