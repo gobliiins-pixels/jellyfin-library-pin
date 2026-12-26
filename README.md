@@ -1,6 +1,8 @@
 # Library PIN
 
-A Jellyfin 12.1 server plugin for locking selected libraries through server-side user permissions. The administrator changes the global lock state from the web dashboard with a PIN.
+A Jellyfin server plugin for locking selected libraries through server-side user permissions.
+
+**Compatibility:** Built for Jellyfin 12.1. Runtime operation has been verified on Jellyfin 12.1 and 12.4. Source compilation also succeeds against Jellyfin 12.4. The administrator changes the global lock state from the web dashboard with a PIN.
 
 ## Installation
 
@@ -32,7 +34,9 @@ For a new release, update the version in `meta.json` and `LibraryPin.csproj`, co
 
 # Português
 
-Plugin para Jellyfin 12.1 que bloqueia bibliotecas selecionadas através das permissões do servidor. No painel web, introduz o PIN e ativa ou desativa o bloqueio global. A configuração está disponível em português europeu e inglês. O item virtual bloqueado mantém o texto em português.
+Plugin para Jellyfin que bloqueia bibliotecas selecionadas através das permissões do servidor.
+
+**Compatibilidade:** Criado para Jellyfin 12.1. O funcionamento foi validado em servidores Jellyfin 12.1 e 12.4. O código também compila com as bibliotecas do Jellyfin 12.4. No painel web, introduz o PIN e ativa ou desativa o bloqueio global. A configuração está disponível em português europeu e inglês. O item virtual bloqueado mantém o texto em português.
 
 Para instalar, adiciona o endereço acima em **Painel de controlo → Plugins → Repositórios**, instala pelo catálogo e reinicia o Jellyfin. Nas atualizações, consulta o catálogo e reinicia se o Jellyfin o solicitar.
 
